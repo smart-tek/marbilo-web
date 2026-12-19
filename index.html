@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marbilo · Coming soon</title>
+<meta name="description" content="Marbilo is a competitive marble-matching puzzle game. Match marbles, send junk to your opponent, and fill their board first. Coming soon to Android and iOS.">
+<meta property="og:title" content="Marbilo · Coming soon">
+<meta property="og:description" content="Competitive marble-matching puzzle game. Coming soon to Android & iOS.">
+<meta property="og:url" content="https://marbilo.app/">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#1a1446">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+  :root { --bg1:#1a1446; --bg2:#3b1e7a; --text:#fff; --muted:#cfc8ff; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { height:100%; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color:var(--text);
+    background: radial-gradient(ellipse at 50% 0%, var(--bg2), var(--bg1) 70%);
+    overflow:hidden;
+  }
+  canvas { position:fixed; inset:0; width:100%; height:100%; z-index:0; }
+  main {
+    position:relative; z-index:1; min-height:100%;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:2rem 1.25rem;
+  }
+  .card {
+    background: rgba(20,14,60,.55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border:1px solid rgba(255,255,255,.12); border-radius:28px;
+    padding: 2.5rem 2rem; max-width: 560px; width:100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,.35);
+  }
+  h1 {
+    font-size: clamp(3rem, 12vw, 5.5rem); font-weight:900; letter-spacing:-.03em; line-height:1;
+    background: linear-gradient(90deg,#ff5f6d,#ffc371,#5ef0a6,#4fc3ff,#b28dff);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .tag { margin-top:.9rem; font-size:1.15rem; color:var(--muted); line-height:1.5; }
+  .badge {
+    display:inline-block; margin-top:1.6rem; padding:.55rem 1.2rem; border-radius:999px;
+    background:linear-gradient(90deg,#ff5f6d,#ffc371); color:#2a1040; font-weight:800;
+    letter-spacing:.08em; text-transform:uppercase; font-size:.85rem;
+  }
+  .social { display:flex; gap:.8rem; justify-content:center; margin-top:2rem; flex-wrap:wrap; }
+  .social a {
+    width:48px; height:48px; border-radius:50%; display:grid; place-items:center;
+    background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.18);
+    transition: transform .15s, background .15s;
+  }
+  .social a:hover, .social a:focus-visible { transform: translateY(-3px); background:rgba(255,255,255,.22); }
+  .social svg { width:22px; height:22px; fill:#fff; }
+  .handle { margin-top:.8rem; color:var(--muted); font-size:.95rem; }
+  .contact { margin-top:1.4rem; font-size:.95rem; color:var(--muted); }
+  .contact a { color:#fff; }
+  footer { margin-top:1.5rem; font-size:.8rem; color:rgba(255,255,255,.5); }
+  @media (prefers-reduced-motion: reduce) { canvas { display:none; } }
+</style>
+</head>
+<body>
+<canvas id="marbles" aria-hidden="true"></canvas>
+<main>
+  <div class="card">
+    <h1>Marbilo</h1>
+    <p class="tag">Match marbles. Send junk to your opponent.<br>Fill their board before they fill yours.</p>
+    <span class="badge">Coming soon to Android &amp; iOS</span>
+    <nav class="social" aria-label="Marbilo on social media">
+      <a href="https://www.youtube.com/@playmarbilo" aria-label="YouTube" rel="noopener" target="_blank"><svg viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.2 3.6-6.2 3.6z"/></svg></a>
+      <a href="https://www.tiktok.com/@playmarbilo" aria-label="TikTok" rel="noopener" target="_blank"><svg viewBox="0 0 24 24"><path d="M19.6 6.7a4.8 4.8 0 0 1-3.8-4.2V2h-3.4v13.6a2.9 2.9 0 1 1-2-2.7V9.4a6.3 6.3 0 1 0 5.4 6.2V8.7a8.2 8.2 0 0 0 4.8 1.5V6.8a4.9 4.9 0 0 1-1-.1z"/></svg></a>
+      <a href="https://www.instagram.com/playmarbilo/" aria-label="Instagram" rel="noopener" target="_blank"><svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8C2.4 3.9 3.9 2.4 7.2 2.3 8.4 2.2 8.8 2.2 12 2.2zM12 0C8.7 0 8.3 0 7.1.1 2.7.3.3 2.7.1 7.1 0 8.3 0 8.7 0 12s0 3.7.1 4.9c.2 4.4 2.6 6.8 7 7 1.2.1 1.6.1 4.9.1s3.7 0 4.9-.1c4.4-.2 6.8-2.6 7-7 .1-1.2.1-1.6.1-4.9s0-3.7-.1-4.9c-.2-4.4-2.6-6.8-7-7C15.7 0 15.3 0 12 0zm0 5.8a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.4-11.8a1.4 1.4 0 1 0 0 2.9 1.4 1.4 0 0 0 0-2.9z"/></svg></a>
+      <a href="https://x.com/playmarbilo" aria-label="X" rel="noopener" target="_blank"><svg viewBox="0 0 24 24"><path d="M18.9 1.2h3.7l-8 9.2L24 22.8h-7.4l-5.8-7.6-6.6 7.6H.5L9 13 0 1.2h7.6l5.2 6.9 6.1-6.9zm-1.3 19.4h2L6.5 3.3H4.3l13.3 17.3z"/></svg></a>
+    </nav>
+    <p class="handle">@playmarbilo</p>
+    <p class="contact">Questions or press: <a href="mailto:info@marbilo.app">info@marbilo.app</a></p>
+  </div>
+  <footer>&copy; <span id="y">2026</span> Marbilo</footer>
+</main>
+<script>
+document.getElementById('y').textContent = new Date().getFullYear();
+(function () {
+  const c = document.getElementById('marbles'), ctx = c.getContext('2d');
+  const colors = [['#ff5f6d','#8a1030'],['#ffc371','#a35a00'],['#5ef0a6','#0d7a4a'],['#4fc3ff','#14498f'],['#b28dff','#4b2496']];
+  let W, H, dpr, balls = [];
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    c.width = W * dpr; c.height = H * dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+    const n = Math.round(Math.min(28, Math.max(12, W * H / 45000)));
+    balls = Array.from({length:n}, () => newBall(Math.random() * H));
+  }
+  function newBall(y) {
+    const r = 14 + Math.random() * 26;
+    return { x: Math.random() * W, y: y, r, vy: 0.2 + Math.random() * 0.5, vx: (Math.random() - .5) * .3,
+             col: colors[Math.floor(Math.random() * colors.length)], a: 0.35 + Math.random() * 0.4 };
+  }
+  function draw(b) {
+    const g = ctx.createRadialGradient(b.x - b.r*.35, b.y - b.r*.4, b.r*.1, b.x, b.y, b.r);
+    g.addColorStop(0, '#ffffff'); g.addColorStop(.18, b.col[0]); g.addColorStop(1, b.col[1]);
+    ctx.globalAlpha = b.a; ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI*2); ctx.fill();
+  }
+  function tick() {
+    ctx.clearRect(0,0,W,H);
+    for (const b of balls) {
+      b.y += b.vy; b.x += b.vx;
+      if (b.y - b.r > H) Object.assign(b, newBall(-40));
+      draw(b);
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(tick);
+  }
+  addEventListener('resize', resize); resize(); tick();
+})();
+</script>
+</body>
+</html>
