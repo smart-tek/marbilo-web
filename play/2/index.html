@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Marbilo Prototype 2: Slider</title>
-<meta name="claude:search" content="Prototype 2 of Marbilo, a competitive marble-matching puzzle game. Marbles fall in by themselves; you move a slider band up and down the 6 by 10 board and roll the marbles inside it left and right to pop groups of four or more, and send junk marbles to an AI opponent shown in a small floating window. Best of three rounds; overflow loses. Includes helpers, a hidden stash, a junk bank and a tuning panel.">
+<title>Marbilo Prototype 2: Row roll</title>
+<meta name="claude:search" content="Prototype 2 of Marbilo, a competitive marble-matching puzzle game. Marbles fall in by themselves; you touch any row of the 6 by 10 board and drag it left or right so its marbles roll, to pop groups of four or more, and send junk marbles to an AI opponent shown in a small floating window. Best of three rounds; overflow loses. Includes helpers, a hidden stash, a junk bank and a tuning panel.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -73,6 +73,7 @@ select option{color:#111}
  #side{flex-direction:row;flex-wrap:wrap}
  #side .card{flex:1 1 150px}
  #side .hint{display:none}
+ #tilt{display:none!important}
  h1{font-size:24px}
  header{padding:6px 8px;gap:6px}
  #tools{gap:4px}#tools button,#tools select{min-height:36px;padding:0 9px;font-size:14px}
@@ -86,7 +87,7 @@ select option{color:#111}
 </head>
 <body>
 <header>
- <h1>Marbilo<small>Prototype 2: Slider</small></h1>
+ <h1>Marbilo<small>Prototype 2: Row roll</small></h1>
  <div id="score"><span>You</span><span class="pips" id="pipP"></span><span id="rnd">Round 1</span><span class="pips" id="pipA"></span><span>AI</span></div>
  <div id="tools">
   <select id="diff" aria-label="AI difficulty"><option value="easy">AI: Easy</option><option value="normal" selected>AI: Normal</option><option value="hard">AI: Hard</option></select>
@@ -108,7 +109,7 @@ select option{color:#111}
   <div class="card"><h2 id="bankt">Junk bank 0/12</h2><div id="bankbar"><i></i></div>
    <div class="row"><button id="bBank">Save: off</button><button id="bRel">Release</button></div>
    <p class="hint">Save on: junk you earn waits here. Saved junk is hidden from the AI. Junk coming at you eats your bank first.</p></div>
-  <div class="card" id="tilt"><h2>Slider</h2><div class="row" id="sl"><button id="bU" aria-label="Slider up">▲</button><button id="bD" aria-label="Slider down">▼</button><button id="bL" aria-label="Roll left">◀</button><button id="bR" aria-label="Roll right">▶</button></div><p class="hint">Or drag on the board: up and down moves the slider, left and right rolls the marbles in it. Keys: arrows or WASD.</p></div>
+  <div class="card" id="tilt"><h2>Move</h2><p class="hint">Touch any row and drag left or right. Every marble in that row rolls with it and the row glows while you move it. Keys: ↑ ↓ pick a row, ← → roll it.</p></div>
  </aside>
 </main>
 <div id="ai"><div id="aih"><span id="ait">AI · Normal</span><button id="aiS" aria-label="Smaller">−</button><button id="aiB" aria-label="Bigger">+</button></div><canvas id="ac" aria-label="AI board"></canvas><div id="aiglow" title="AI junk bank (amount hidden)"></div></div>
@@ -120,11 +121,11 @@ select option{color:#111}
 <script>
 {
 const COLS=6,ROWS=10,D=[[1,0],[-1,0],[0,1],[0,-1]];
-const DEF={colors:5,startRows:3,spawnTime:1.4,spawnMin:0.5,speedEvery:15,sliderH:2,wrap:1,stepMs:300,junkDelay:2.5,n4:3,n5:5,strangerAt:6,ironAt:7,iron2At:8,chainHelper:2,bigPopHelper:7,stash:3,bankMax:12,aiSpeed:1};
-const FIELDS=[['colors','Marble types in play',3,6,1],['startRows','Starting rows',0,6,1],['sliderH','Slider height (rows)',1,5,1],['wrap','Roll wraps around the edge (1 yes, 0 no)',0,1,1],['spawnTime','New marble every (s) at start',0.2,6,0.1],['spawnMin','Fastest new marble (s)',0.1,4,0.1],['speedEvery','Marbles come 0.1 s faster every (s)',5,120,5],['junkDelay','Warning before junk lands (s)',0,10,0.5],['n4','Junk for a 4-pop (marbles)',0,10,1],['n5','Junk for a 5-pop (marbles)',0,12,1],['strangerAt','Pop size that sends a stranger',5,12,1],['ironAt','Pop size that sends iron (1 pop)',5,12,1],['iron2At','Pop size that sends iron (2 pops)',5,14,1],['chainHelper','Chain length that earns a helper',2,6,1],['bigPopHelper','Pop size that earns a helper',4,14,1],['stash','Stash slots',1,6,1],['bankMax','Junk bank size',0,40,1],['stepMs','Pause between chain steps (ms)',100,800,20],['aiSpeed','AI thinking time (x, higher is slower)',0.3,3,0.1]];
+const DEF={colors:5,startRows:3,spawnTime:1.4,spawnMin:0.5,speedEvery:15,sliderH:1,wrap:1,bounce:0.55,grav:30,stepMs:300,junkDelay:2.5,n4:3,n5:5,strangerAt:6,ironAt:7,iron2At:8,chainHelper:2,bigPopHelper:7,stash:3,bankMax:12,aiSpeed:1};
+const FIELDS=[['colors','Marble types in play',3,6,1],['startRows','Starting rows',0,6,1],['sliderH','Rows that move together',1,5,1],['bounce','Bounciness (0 dead, 1 super bouncy)',0,0.95,0.05],['grav','Gravity (cells per s²)',5,80,1],['wrap','Roll wraps around the edge (1 yes, 0 no)',0,1,1],['spawnTime','New marble every (s) at start',0.2,6,0.1],['spawnMin','Fastest new marble (s)',0.1,4,0.1],['speedEvery','Marbles come 0.1 s faster every (s)',5,120,5],['junkDelay','Warning before junk lands (s)',0,10,0.5],['n4','Junk for a 4-pop (marbles)',0,10,1],['n5','Junk for a 5-pop (marbles)',0,12,1],['strangerAt','Pop size that sends a stranger',5,12,1],['ironAt','Pop size that sends iron (1 pop)',5,12,1],['iron2At','Pop size that sends iron (2 pops)',5,14,1],['chainHelper','Chain length that earns a helper',2,6,1],['bigPopHelper','Pop size that earns a helper',4,14,1],['stash','Stash slots',1,6,1],['bankMax','Junk bank size',0,40,1],['stepMs','Pause between chain steps (ms)',100,800,20],['aiSpeed','AI thinking time (x, higher is slower)',0.3,3,0.1]];
 let cfg=load();
-function load(){try{return{...DEF,...JSON.parse(localStorage.getItem('marbilo2-cfg')||'{}')}}catch(e){return{...DEF}}}
-function save(){try{localStorage.setItem('marbilo2-cfg',JSON.stringify(cfg))}catch(e){}}
+function load(){try{return{...DEF,...JSON.parse(localStorage.getItem('marbilo2b-cfg')||'{}')}}catch(e){return{...DEF}}}
+function save(){try{localStorage.setItem('marbilo2b-cfg',JSON.stringify(cfg))}catch(e){}}
 
 const COL=[['#ff4f5e','Coral'],['#ffc23c','Sun'],['#2f86ff','Ocean'],['#2fc46a','Lime'],['#a05cf0','Violet'],['#ff8a2a','Ember']];
 const HNAME={r:'Rainbow',b:'Bomb',x:'Colour Changer'};
@@ -229,7 +230,7 @@ function slideRoll(g,row,h,dir,wrap){let mv=false;for(let r=row;r<row+h&&r<ROWS;
 class Board{
  constructor(ai){this.ai=ai;this.reset()}
  reset(){
-  Object.assign(this,{g:newGrid(),stash:[],armed:-1,bank:[],banking:false,pending:[],phase:'idle',wait:0,chain:0,out:[],fromJunk:false,spawnT:spawnLimit()+1,lost:false,fx:[],floats:[],shake:0,tiltA:0,think:1,bigPop:0,helperAt:null,plan:[],nudge:0});
+  Object.assign(this,{g:newGrid(),stash:[],armed:-1,bank:[],banking:false,pending:[],phase:'idle',wait:0,chain:0,out:[],fromJunk:false,spawnT:spawnLimit()+1,lost:false,fx:[],floats:[],shake:0,tiltA:0,think:1,bigPop:0,helperAt:null,plan:[],nudge:0,hl:0,held:false});
   this.row=Math.max(0,Math.min(ROWS-cfg.sliderH,cfg.startRows-cfg.sliderH));
   this.next=[this.rnd(),this.rnd()];this.nextCol=rand(COLS);
   for(let r=0;r<cfg.startRows;r++)for(let c=0;c<COLS;c++)this.g[c][r]=this.rnd();
@@ -240,11 +241,11 @@ class Board{
  live(){return!this.lost&&game.state==='play'&&!game.paused}
  canAct(){return this.phase==='idle'&&this.live()}
  float(text,col,r,color){this.floats.push({text,x:col,y:r,t:1.3,color:color||'#fff8ec'})}
- moveSlider(d){if(!this.live())return;const r=Math.max(0,Math.min(ROWS-cfg.sliderH,this.row+d));if(r!==this.row){this.row=r;if(!this.ai)sfx('tick')}}
- setSlider(r){if(!this.live())return;this.row=Math.max(0,Math.min(ROWS-cfg.sliderH,r))}
+ moveSlider(d){if(!this.live())return;this.hl=1;const r=Math.max(0,Math.min(ROWS-cfg.sliderH,this.row+d));if(r!==this.row){this.row=r;if(!this.ai)sfx('tick')}}
+ setSlider(r){if(!this.live())return;this.hl=1;this.row=Math.max(0,Math.min(ROWS-cfg.sliderH,r))}
  roll(dir){
   if(!this.canAct())return false;
-  this.nudge=dir;
+  this.nudge=dir;this.hl=1;
   const mv=slideRoll(this.g,this.row,cfg.sliderH,dir,!!cfg.wrap);
   if(!this.ai)sfx('roll');
   if(mv)this.startResolve(false,0.18);
@@ -383,11 +384,11 @@ function show(h){ovp.innerHTML=h;ov.hidden=false;ovp.querySelector('button')?.fo
 function hide(){ov.hidden=true}
 ovp.addEventListener('click',e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;ensureAudio();
  if(a==='match'||a==='start')newMatch();else if(a==='round'){game.round++;newRound()}else if(a==='tune')openTune();else if(a==='resume')setPause(false);else if(a==='ok'){if(game.state==='play'){game.paused=false;$('bPause').textContent='Pause';hide()}else if(game.state==='menu')show(intro);else hide()}});
-const intro=`<h2>Prototype 2: Slider</h2>
-<p>Marbles keep falling in from the top. You don't drop them: you move them with the blue slider.</p>
+const intro=`<h2>Prototype 2: Row roll</h2>
+<p>Marbles keep falling in from the top, drop with gravity and bounce. You don't drop them: you roll whole rows.</p>
 <ul>
-<li><b>Slider up and down:</b> drag up or down on the board, tap a row, use ▲ ▼, or press ↑ ↓ (W S).</li>
-<li><b>Roll:</b> tilt your phone (turn on Phone tilt), drag left or right on the board, use the Roll buttons, or press ← → (A D). Every marble inside the slider rolls one step. Marbles that roll over a gap fall down. Iron doesn't roll.</li>
+<li><b>Pick a row:</b> touch it. Drag up or down to switch rows. Keys: ↑ ↓.</li>
+<li><b>Roll:</b> drag the row left or right, tilt your phone (turn on Phone tilt), or press ← → (A D). Every marble in that row rolls one step. Marbles that roll over a gap fall down. Iron doesn't roll.</li>
 <li><b>Pop:</b> 4 or more of the same marble touching (up, down, left, right). Chains add their junk together.</li>
 <li><b>Watch the top:</b> the shaded column shows where the next marble lands. If that column is full, you lose the round.</li>
 </ul>
@@ -476,12 +477,13 @@ function sizeCanvas(cv,ctx,cell){const w=COLS*cell,h=(ROWS+STRIP)*cell;cv.style.
 function animate(b,dt){
  const sp=dt*16;
  b.g.forEach((col,c)=>col.forEach((m,r)=>{if(!m)return;if(m.vx==null){m.vx=c;m.vy=r}
-  m.vx+=Math.sign(c-m.vx)*Math.min(Math.abs(c-m.vx),dt*12);
-  m.vy+=Math.sign(r-m.vy)*Math.min(Math.abs(r-m.vy),sp)}));
+  const dx=c-m.vx;if(Math.abs(dx)>.002||Math.abs(m.hv||0)>.05){m.hv=(m.hv||0)+(120*dx-12*(m.hv||0))*dt;m.hv=Math.max(-20,Math.min(20,m.hv));m.vx+=m.hv*dt}else{m.vx=c;m.hv=0}
+  if(m.vy<r-.001&&!(m.fv<0)){m.vy=Math.min(r,m.vy+dt*12);return}
+  if(m.vy>r||m.fv<0){m.fv=(m.fv||0)+cfg.grav*dt;m.vy-=m.fv*dt;if(m.vy<=r){m.vy=r;m.fv=m.fv>3.5?-m.fv*cfg.bounce*.45:0}}}));
  for(const f of b.fx){f.t-=dt;if(!f.ring){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy-=12*dt}}
  b.fx=b.fx.filter(f=>f.t>0);
  for(const f of b.floats){f.t-=dt;f.y+=dt*0.8}b.floats=b.floats.filter(f=>f.t>0);
- b.shake=Math.max(0,b.shake-dt*2.5);b.tiltA=0;b.nudge*=Math.pow(0.0005,dt);
+ b.shake=Math.max(0,b.shake-dt*2.5);b.tiltA=0;b.nudge*=Math.pow(0.0005,dt);if(!b.held)b.hl=Math.max(0,b.hl-dt*1.5);
 }
 function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h)}
 function drawBoard(ctx,b,cell,isAI){
@@ -507,7 +509,6 @@ function drawBoard(ctx,b,cell,isAI){
  if(mh>=ROWS-2){ctx.fillStyle=`rgba(255,80,60,${.18+.12*Math.sin(performance.now()/150)})`;ctx.fillRect(0,0,W,cell*1.0)}
  ctx.strokeStyle='rgba(255,80,60,.5)';ctx.setLineDash([cell*.15,cell*.12]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,1);ctx.lineTo(W,1);ctx.stroke();ctx.setLineDash([]);
  const sy=(ROWS-b.row-cfg.sliderH)*cell,sH=cfg.sliderH*cell;
- ctx.fillStyle='rgba(47,134,255,.14)';ctx.fillRect(0,sy,W,sH);
  if(game.state==='play'){
   const c=b.nextCol,h=height(b.g,c),dz=h>=ROWS-1;
   ctx.fillStyle=dz?'rgba(255,80,60,.22)':'rgba(13,74,87,.08)';ctx.fillRect(c*cell,0,cell,bh);
@@ -516,8 +517,9 @@ function drawBoard(ctx,b,cell,isAI){
  }
  for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++){const m=b.g[c][r];if(!m)continue;
   const y=(ROWS-1-m.vy)*cell;ctx.drawImage(sprite(m,cell*DPR),m.vx*cell,y,cell,cell)}
- {const sy=(ROWS-b.row-cfg.sliderH)*cell,sH=cfg.sliderH*cell,nd=b.nudge*cell*.08;ctx.strokeStyle='#2f86ff';ctx.lineWidth=Math.max(2,cell*.07);rr(ctx,1+nd,sy+1,W-2,sH-2,cell*.18);ctx.stroke();
-  ctx.fillStyle='#2f86ff';const ay=sy+sH/2,a=cell*.16;ctx.beginPath();ctx.moveTo(-a*.2+nd,ay);ctx.lineTo(a+nd,ay-a);ctx.lineTo(a+nd,ay+a);ctx.fill();ctx.beginPath();ctx.moveTo(W+a*.2+nd,ay);ctx.lineTo(W-a+nd,ay-a);ctx.lineTo(W-a+nd,ay+a);ctx.fill()}
+ if(b.hl>0.01||b.held){const al=b.held?1:b.hl,sy=(ROWS-b.row-cfg.sliderH)*cell,sH=cfg.sliderH*cell,t=performance.now()/1000;
+  ctx.save();ctx.globalCompositeOperation='lighter';const gl=ctx.createLinearGradient(0,sy,0,sy+sH);gl.addColorStop(0,'rgba(255,209,102,0)');gl.addColorStop(.5,`rgba(255,209,102,${.35*al})`);gl.addColorStop(1,'rgba(255,209,102,0)');ctx.fillStyle=gl;ctx.fillRect(0,sy-cell*.15,W,sH+cell*.3);
+  const sx=((t*1.6)%1.4-.2)*W,sg=ctx.createLinearGradient(sx-cell,0,sx+cell,0);sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(.5,`rgba(255,255,255,${.35*al})`);sg.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=sg;ctx.fillRect(0,sy,W,sH);ctx.restore()}
  for(const f of b.fx){const x=(f.x+.5)*cell,y=(ROWS-1-f.y+.5)*cell;
   if(f.ring){const k=1-f.t/.4;ctx.strokeStyle=f.color;ctx.globalAlpha=Math.max(0,f.t*2.5);ctx.lineWidth=cell*.08;ctx.beginPath();ctx.arc(x,y,cell*(.3+k*.5*(f.big||1)),0,7);ctx.stroke();ctx.globalAlpha=1}
   else{ctx.fillStyle=f.color;ctx.globalAlpha=Math.min(1,f.t*2);ctx.beginPath();ctx.arc(x,y,cell*.07,0,7);ctx.fill();ctx.globalAlpha=1}}
@@ -586,17 +588,15 @@ $('aiB').onclick=()=>{aiIdx=Math.min(aiCells.length-1,aiIdx+1);layout()};
 let pd=null;
 const rowAt=e=>{const r=pc.getBoundingClientRect();return ROWS-1-Math.floor((e.clientY-r.top-STRIP*pcell)/pcell)};
 const centerRow=r=>r-Math.floor((cfg.sliderH-1)/2);
-pc.addEventListener('pointerdown',e=>{ensureAudio();pd={x:e.clientX,y:e.clientY,lx:e.clientX,axis:null};pc.setPointerCapture(e.pointerId)});
+pc.addEventListener('pointerdown',e=>{ensureAudio();pd={x:e.clientX,y:e.clientY,lx:e.clientX,axis:null};P.setSlider(centerRow(rowAt(e)));P.held=true;pc.setPointerCapture(e.pointerId)});
 pc.addEventListener('pointermove',e=>{if(!pd)return;
  const dx=e.clientX-pd.x,dy=e.clientY-pd.y;
  if(!pd.axis&&Math.hypot(dx,dy)>12)pd.axis=Math.abs(dx)>Math.abs(dy)?'x':'y';
  if(pd.axis==='y')P.setSlider(centerRow(rowAt(e)));
  else if(pd.axis==='x'){const step=pcell*0.8;while(e.clientX-pd.lx>=step){P.roll(1);pd.lx+=step}while(pd.lx-e.clientX>=step){P.roll(-1);pd.lx-=step}}
 });
-pc.addEventListener('pointerup',e=>{if(!pd)return;if(!pd.axis)P.setSlider(centerRow(rowAt(e)));pd=null});
-pc.addEventListener('pointercancel',()=>pd=null);
-$('bU').onclick=()=>{ensureAudio();P.moveSlider(1)};$('bD').onclick=()=>{ensureAudio();P.moveSlider(-1)};
-$('bL').onclick=()=>{ensureAudio();P.roll(-1)};$('bR').onclick=()=>{ensureAudio();P.roll(1)};
+pc.addEventListener('pointerup',e=>{if(!pd)return;pd=null;P.held=false});
+pc.addEventListener('pointercancel',()=>{pd=null;P.held=false});
 $('bBank').onclick=()=>{if(cfg.bankMax>0)P.banking=!P.banking};
 $('bRel').onclick=()=>P.release();
 $('diff').onchange=e=>{game.diff=e.target.value;e.target.blur()};

@@ -518,7 +518,7 @@ function sizeCanvas(cv,ctx,cell){const w=COLS*cell,h=(ROWS+STRIP)*cell;cv.style.
 function animate(b,dt){
  const sp=dt*16;
  b.g.forEach((col,c)=>col.forEach((m,r)=>{if(!m)return;if(m.vx==null){m.vx=c;m.vy=r}
-  m.vx+=Math.sign(c-m.vx)*Math.min(Math.abs(c-m.vx),dt*12);
+  const dx=c-m.vx;if(Math.abs(dx)>.002||Math.abs(m.hv||0)>.05){m.hv=(m.hv||0)+(120*dx-12*(m.hv||0))*dt;m.hv=Math.max(-20,Math.min(20,m.hv));m.vx+=m.hv*dt}else{m.vx=c;m.hv=0}
   if(m.vy<r-.001&&!(m.fv<0)){m.vy=Math.min(r,m.vy+dt*12);return}
   if(m.vy>r||m.fv<0){m.fv=(m.fv||0)+cfg.grav*dt;m.vy-=m.fv*dt;if(m.vy<=r){m.vy=r;m.fv=m.fv>3.5?-m.fv*cfg.bounce*.45:0}}}));
  for(const f of b.fx){f.t-=dt;if(!f.ring){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy-=12*dt}}
