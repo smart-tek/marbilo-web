@@ -676,7 +676,8 @@ $('tCopy').onclick=()=>{const t=JSON.stringify(readTune());const o=$('cfgout');o
 /* ---------- phone tilt ---------- */
 let tiltOn=false,gam=0,gotTilt=false;
 const tiltX=()=>tiltOn?Math.max(-1,Math.min(1,Math.sin(gam*Math.PI/180)*1.5)):0;
-function onOri(e){if(e.gamma!=null){gam=e.gamma;gotTilt=true}}
+function oriAngle(){const a=(screen.orientation&&typeof screen.orientation.angle==='number')?screen.orientation.angle:(window.orientation||0);return((a%360)+360)%360}
+function onOri(e){if(e.gamma==null)return;const a=oriAngle();gam=a===90?e.beta:a===270?-e.beta:a===180?-e.gamma:e.gamma;if(!isFinite(gam))gam=0;gotTilt=true}
 function tiltOff(){tiltOn=false;removeEventListener('deviceorientation',onOri);$('bTilt').textContent='Phone tilt: off';$('bTilt').classList.remove('on')}
 function tiltMsg(){if(game.state==='play')game.paused=true;show('<h2>Phone tilt not available here</h2><p>This page can\'t read your phone\'s tilt sensor. Open the version on marbilo.app on your phone to play with real tilting. Finger controls work here.</p><div class="row"><button class="primary" data-a="ok">OK</button></div>')}
 $('bTilt').onclick=async()=>{ensureAudio();
@@ -693,7 +694,7 @@ function frame(t){
  const dt=Math.min(0.05,(t-last)/1000);last=t;
  if(game.state==='play'&&!game.paused){game.elapsed+=dt;tiltTick(dt);P.update(dt);if(game.state==='play')A.update(dt)}
  animate(P,dt);animate(A,dt);
- drawBoard(pctx,P,pcell,false);drawBoard(actx,A,acell,true);hud();
+ drawBoard(pctx,P,pcell,false);drawBoard(actx,A,acell,true);hud();if(tiltOn)$('bTilt').textContent='Phone tilt: '+Math.round(gam)+'°';
  requestAnimationFrame(frame);
 }
 function start(d){
