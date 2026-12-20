@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marbilo: game setup</title>
+<meta name="claude:search" content="Marbilo game setup screen: pick opponent (AI easy, normal, hard; friend later), game mode Drop (tilt and drop) or Roll (row roll), theme Beach, Rock / Metal or Anime, and match length one round or best of 3, then play the marble-matching puzzle.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{--bg:#083641;--card:rgba(255,255,255,.08);--acc:#ffd166;background:var(--bg);color:#fff8ec;font:16px/1.35 Fredoka,system-ui,sans-serif;transition:background .3s}
+body.rock{--bg:#0f1013;--acc:#e0e3ea}
+body.anime{--bg:#26113f;--acc:#ff8fcf}
+main{max-width:560px;margin:0 auto;padding:18px 14px 28px}
+h1{margin:4px 0 2px;font-size:34px;letter-spacing:.5px}
+.sub{margin:0 0 14px;opacity:.75}
+fieldset{border:0;margin:0 0 14px;padding:12px;border-radius:16px;background:var(--card)}
+legend{float:left;width:100%;padding:0 0 8px;font-weight:700;font-size:15px;opacity:.85;text-transform:uppercase;letter-spacing:.6px}
+.opts{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));clear:both}
+.opts button{min-height:48px;border:2px solid transparent;border-radius:12px;background:rgba(255,255,255,.1);color:inherit;font:inherit;font-weight:600;cursor:pointer;padding:8px 10px;text-align:left}
+.opts button small{display:block;font-weight:500;font-size:13px;opacity:.78;margin-top:2px}
+.opts button[aria-pressed=true]{background:var(--acc);color:#241a00;border-color:var(--acc)}
+.opts button:disabled{opacity:.45;cursor:not-allowed}
+.opts button:focus-visible,#play:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.sw{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px;border:1px solid rgba(0,0,0,.3)}
+#play{width:100%;min-height:56px;border:0;border-radius:16px;background:var(--acc);color:#241a00;font:inherit;font-size:22px;font-weight:700;cursor:pointer}
+.note{font-size:13px;opacity:.7;margin-top:12px}
+#game{position:fixed;inset:0;width:100%;height:100%;border:0;display:none;background:var(--bg)}
+body.playing main{display:none}
+body.playing #game{display:block}
+</style>
+</head>
+<body>
+<main id="setup">
+ <h1>Marbilo</h1>
+ <p class="sub">Set up your match</p>
+ <fieldset><legend>Opponent</legend><div class="opts" data-k="opp">
+  <button data-v="easy">AI Easy</button>
+  <button data-v="normal">AI Normal</button>
+  <button data-v="hard">AI Hard</button>
+  <button data-v="friend" disabled>Friend<small>Coming later</small></button>
+ </div></fieldset>
+ <fieldset><legend>Game mode</legend><div class="opts" data-k="mode">
+  <button data-v="1">Drop<small>You drop each marble and tilt the board to roll them.</small></button>
+  <button data-v="2">Roll<small>Marbles fall in by themselves. Grab any row and roll it.</small></button>
+ </div></fieldset>
+ <fieldset><legend>Theme</legend><div class="opts" data-k="theme">
+  <button data-v="beach"><span class="sw" style="background:#fbefd5"></span>Beach</button>
+  <button data-v="rock"><span class="sw" style="background:#5a5f6b"></span>Rock / Metal</button>
+  <button data-v="anime"><span class="sw" style="background:#f6c3e3"></span>Anime</button>
+ </div></fieldset>
+ <fieldset><legend>Match length</legend><div class="opts" data-k="win">
+  <button data-v="1">One round</button>
+  <button data-v="3">Best of 3<small>First to 2 rounds</small></button>
+ </div></fieldset>
+ <button id="play">Play</button>
+ <p class="note">Themes only change the colours for now. Playing against a friend and the rating system come later.</p>
+</main>
+<iframe id="game" title="Marbilo game" allow="accelerometer; gyroscope; magnetometer; vibrate"></iframe>
+<script>
+{
+const S={opp:'normal',mode:'1',theme:'beach',win:'3'};
+try{Object.assign(S,JSON.parse(localStorage.getItem('marbilo-setup')||'{}'))}catch(e){}
+if(S.opp==='friend')S.opp='normal';
+const groups=[...document.querySelectorAll('.opts')];
+function paint(){
+ groups.forEach(g=>{const k=g.dataset.k;g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===S[k])))});
+ document.body.classList.remove('beach','rock','anime');document.body.classList.add(S.theme);
+}
+groups.forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;S[g.dataset.k]=b.dataset.v;try{localStorage.setItem('marbilo-setup',JSON.stringify(S))}catch(e){};paint()}));
+const f=document.getElementById('game');
+document.getElementById('play').addEventListener('click',()=>{
+ f.src='mode'+S.mode+'.html#'+S.theme+'-'+S.opp+'-'+(S.win==='1'?'1':'3')+'-'+Date.now();
+ document.body.classList.add('playing');setTimeout(()=>f.focus(),50);
+});
+window.addEventListener('message',e=>{if(e.data==='marbilo-menu'){document.body.classList.remove('playing');f.removeAttribute('src');f.src='about:blank';document.getElementById('play').focus()}});
+paint();
+}
+</script>
+</body>
+</html>
